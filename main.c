@@ -32,12 +32,10 @@ int main(void) {
   assert(*a == 10);
   assert(*b == 12);
 
-  size_t previous_offset = arena.allocated_bytes;
-
   void *t = arena_alloc(&arena, 2048, alignof(int));
 
-  assert(t == NULL);
-  assert(previous_offset == arena.allocated_bytes);
+  assert(t != NULL);
+  assert(arena.current_block->reserved_bytes == 4096);
   
   arena_destroy(&arena);
 

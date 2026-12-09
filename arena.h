@@ -1,10 +1,15 @@
 #pragma once
 #include <stddef.h>
 
+typedef struct ArenaBlock {
+  size_t reserved_bytes;
+  size_t allocated_bytes;
+  struct ArenaBlock *previous_block;
+  unsigned char *starting_address;
+} ArenaBlock;
+
 typedef struct {
-    unsigned char *starting_address;
-    size_t reserved_bytes;
-    size_t allocated_bytes;
+  ArenaBlock *current_block;
 } Arena;
 
 Arena arena_create(size_t capacity);

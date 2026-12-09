@@ -1,2 +1,2 @@
 run:
-	gcc -Wall -Wextra -g  main.c arena.c -o arena && ./arena
+	gcc -Wall -Wextra -g -fsanitize=address,undefined main.c arena.c -o arena && ./arena

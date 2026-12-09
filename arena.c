@@ -16,12 +16,12 @@ Arena arena_create(size_t capacity) {
   return arena;
 }
 
-void *arena_alloc(Arena *arena, size_t size) {
+void *arena_alloc(Arena *arena, size_t size, size_t alignment) {
   if (arena == NULL || arena->starting_address == NULL) {
     return NULL;
   }
 
-  size_t padding = (8 - arena->allocated_bytes) % 8;
+  size_t padding = (alignment - arena->allocated_bytes) % alignment;
   size_t remaining_size = arena->reserved_bytes - arena->allocated_bytes;
 
   if (size > remaining_size || remaining_size - size < padding) {

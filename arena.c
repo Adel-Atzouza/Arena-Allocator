@@ -1,21 +1,30 @@
 #include "arena.h"
+#include <stdio.h>
 #include <stdlib.h>
 
 Arena arena_create(size_t capacity) {
-  Arena arena = {};
+  Arena arena = {0};
 
   arena.starting_address = malloc(capacity);
+
+  if (arena.starting_address == NULL) {
+    return arena;
+  }
+
   arena.reserved_bytes = capacity;
-  arena.allocated_bytes = 0;
 
   return arena;
 }
 
 void *arena_alloc(Arena *arena, size_t size) {
+  if (arena == NULL || arena->starting_address == NULL) {
+    return NULL;
+  }
+
   size_t remaining_size = arena->reserved_bytes - arena->allocated_bytes;
-  
+
   if (size > remaining_size) {
-      return NULL;
+    return NULL;
   }
 
   void *p = arena->starting_address + arena->allocated_bytes;
@@ -24,9 +33,19 @@ void *arena_alloc(Arena *arena, size_t size) {
   return p;
 }
 
-void arena_reset(Arena *arena) { arena->allocated_bytes = 0; }
+void arena_reset(Arena *arena) {
+  if (arena == NULL) {
+    return;
+  }
+  
+  arena->allocated_bytes = 0;
+}
 
 void arena_destroy(Arena *arena) {
+  if (arena == NULL) {
+    return;
+  }
+  
   free(arena->starting_address);
   arena->starting_address = NULL;
   arena->reserved_bytes = 0;

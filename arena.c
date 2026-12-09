@@ -117,6 +117,10 @@ void arena_destroy(Arena *arena) {
 }
 
 void *arena_alloc(Arena *arena, size_t size, size_t alignment) {
+  if (size == 0) {
+    return NULL;
+  }
+
   if (!is_power_of_two(alignment)) {
     return NULL;
   }
@@ -158,6 +162,20 @@ void *arena_alloc(Arena *arena, size_t size, size_t alignment) {
 
   arena->current_block = new_block;
   return p;
+}
+
+void *arena_alloc_array(Arena *arena, size_t element_size, size_t count,
+                        size_t alignment) {
+
+  if (element_size == 0 || count == 0) {
+    return NULL;
+  }
+
+  if (count > SIZE_MAX / element_size) {
+    return NULL;
+  }
+
+  return arena_alloc(arena, count * element_size, alignment);
 }
 
 void arena_reset(Arena *arena) {

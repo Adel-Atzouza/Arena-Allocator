@@ -1,6 +1,10 @@
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
+#include <stdalign.h>
+
+#define arena_new(arena, type) arena_alloc((arena), sizeof(type), alignof(type))
+#define arena_new_array(arena, type, count) arena_alloc_array((arena), sizeof(type), (count), alignof(type))
 
 typedef struct ArenaBlock {
   size_t reserved_bytes;
@@ -29,3 +33,4 @@ void arena_reset(Arena *arena);
 void arena_destroy(Arena *arena);
 ArenaMark arena_mark(Arena *arena);
 void arena_rewind(Arena *arena, ArenaMark mark);
+void *arena_alloc_array(Arena *arena, size_t element_size, size_t count, size_t alignment);

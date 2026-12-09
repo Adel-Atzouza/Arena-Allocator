@@ -7,7 +7,7 @@
 int main(void) {
   Arena arena = arena_create(1024);
 
-  int *a = arena_alloc(&arena, sizeof(int), alignof(int));
+  int *a = arena_new(&arena, int);
   assert(a != NULL);
   *a = 10;
 
@@ -17,7 +17,7 @@ int main(void) {
 
   printf("sum: %d", *a + *b);
 
-  void *c = arena_alloc(&arena, 8, 8);
+  void *c = arena_new(&arena, void);
   void *d = arena_alloc(&arena, 16, 16);
   void *e = arena_alloc(&arena, 64, 64);
 

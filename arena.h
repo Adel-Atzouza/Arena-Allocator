@@ -1,5 +1,6 @@
 #pragma once
 #include <stddef.h>
+#include <stdint.h>
 
 typedef struct ArenaBlock {
   size_t reserved_bytes;
@@ -9,12 +10,14 @@ typedef struct ArenaBlock {
 } ArenaBlock;
 
 typedef struct {
-  unsigned int generation;
+  uint64_t generation;
+  uint64_t arena_id;
   ArenaBlock *current_block;
 } Arena;
 
 typedef struct {
-  unsigned int generation;
+  uint64_t generation;
+  uint64_t arena_id;
   Arena *owner;
   ArenaBlock *block;
   size_t allocated_bytes;

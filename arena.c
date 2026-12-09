@@ -1,11 +1,30 @@
 #include "arena.h"
 #include <stdint.h>
-#include <stdio.h>
 #include <stdlib.h>
+
+static uint64_t next_arena_id = 1;
 
 static int is_power_of_two(size_t x) {
   size_t mask = x - 1;
   return x != 0 && (x & mask) == 0;
+}
+
+static void arena_invalidate_marks(Arena *arena) {
+  if (arena->arena_id == 0) {
+    return;
+  }
+
+  if (arena->generation == UINT64_MAX) {
+    if (next_arena_id == 0) {
+      arena->arena_id = 0;
+      return;
+    }
+    arena->arena_id = next_arena_id++;
+    arena->generation = 0;
+    return;
+  }
+
+  arena->generation++;
 }
 
 static ArenaBlock *arena_block_create(size_t capacity) {
@@ -34,7 +53,17 @@ Arena arena_create(size_t capacity) {
     return arena;
   }
 
+  if (next_arena_id == 0) { // uint64_t overflow check
+    return arena;
+  }
+
   arena.current_block = arena_block_create(capacity);
+  if (arena.current_block == NULL) {
+    return arena;
+  }
+
+  arena.arena_id = next_arena_id;
+  next_arena_id++;
 
   return arena;
 }
@@ -62,6 +91,29 @@ static void *arena_block_alloc(ArenaBlock *block, size_t size,
   block->allocated_bytes += size + padding;
 
   return p;
+}
+
+static void arena_block_destroy(ArenaBlock *block) {
+  if (block == NULL) {
+    return;
+  }
+
+  free(block->starting_address);
+  free(block);
+}
+
+void arena_destroy(Arena *arena) {
+  if (arena == NULL) {
+    return;
+  }
+
+  while (arena->current_block != NULL) {
+    ArenaBlock *previous_block = arena->current_block->previous_block;
+    arena_block_destroy(arena->current_block);
+    arena->current_block = previous_block;
+  }
+
+  arena_invalidate_marks(arena);
 }
 
 void *arena_alloc(Arena *arena, size_t size, size_t alignment) {
@@ -100,33 +152,12 @@ void *arena_alloc(Arena *arena, size_t size, size_t alignment) {
   p = arena_block_alloc(new_block, size, alignment);
 
   if (p == NULL) {
-    free(p);
+    arena_block_destroy(new_block);
     return NULL;
   }
 
   arena->current_block = new_block;
   return p;
-}
-
-static void arena_block_destroy(ArenaBlock *block) {
-  if (block == NULL) {
-    return;
-  }
-
-  free(block->starting_address);
-  free(block);
-}
-
-void arena_destroy(Arena *arena) {
-  if (arena == NULL) {
-    return;
-  }
-
-  while (arena->current_block != NULL) {
-    ArenaBlock *previous_block = arena->current_block->previous_block;
-    arena_block_destroy(arena->current_block);
-    arena->current_block = previous_block;
-  }
 }
 
 void arena_reset(Arena *arena) {
@@ -141,7 +172,7 @@ void arena_reset(Arena *arena) {
   }
 
   arena->current_block->allocated_bytes = 0;
-  arena->generation++;
+  arena_invalidate_marks(arena);
 }
 
 ArenaMark arena_mark(Arena *arena) {
@@ -149,12 +180,16 @@ ArenaMark arena_mark(Arena *arena) {
     return (ArenaMark){0};
   }
 
-  return (ArenaMark){arena->generation, arena, arena->current_block,
-                     arena->current_block->allocated_bytes};
+  return (ArenaMark){.arena_id = arena->arena_id,
+                     .generation = arena->generation,
+                     .owner = arena,
+                     .block = arena->current_block,
+                     .allocated_bytes = arena->current_block->allocated_bytes};
 }
 
 void arena_rewind(Arena *arena, ArenaMark mark) {
   if (arena == NULL || arena != mark.owner ||
+      arena->arena_id != mark.arena_id ||
       arena->generation != mark.generation || mark.block == NULL ||
       arena->current_block == NULL) {
     return;
@@ -167,4 +202,5 @@ void arena_rewind(Arena *arena, ArenaMark mark) {
   }
 
   arena->current_block->allocated_bytes = mark.allocated_bytes;
+  arena_invalidate_marks(arena);
 }

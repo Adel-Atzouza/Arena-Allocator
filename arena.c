@@ -1,6 +1,12 @@
 #include "arena.h"
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+int is_power_of_two(size_t x) {
+  size_t mask = x - 1;
+  return x != 0 && (x & mask) == 0;
+}
 
 Arena arena_create(size_t capacity) {
   Arena arena = {0};
@@ -17,11 +23,15 @@ Arena arena_create(size_t capacity) {
 }
 
 void *arena_alloc(Arena *arena, size_t size, size_t alignment) {
+  if (!is_power_of_two(alignment)) {
+      return NULL;
+  }
+
   if (arena == NULL || arena->starting_address == NULL) {
     return NULL;
   }
 
-  size_t padding = (alignment - arena->allocated_bytes) % alignment;
+  size_t padding = (alignment - (uintptr_t)(arena->starting_address + arena->allocated_bytes)) % alignment;
   size_t remaining_size = arena->reserved_bytes - arena->allocated_bytes;
 
   if (size > remaining_size || remaining_size - size < padding) {

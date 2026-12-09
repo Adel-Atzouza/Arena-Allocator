@@ -142,3 +142,27 @@ void arena_reset(Arena *arena) {
 
   arena->current_block->allocated_bytes = 0;
 }
+
+ArenaMark arena_mark(Arena *arena) {
+  if (arena == NULL || arena->current_block == NULL) {
+    return (ArenaMark){0};
+  }
+
+  return (ArenaMark){arena, arena->current_block,
+                     arena->current_block->allocated_bytes};
+}
+
+void arena_rewind(Arena *arena, ArenaMark mark) {
+  if (arena == NULL || arena != mark.owner || mark.block == NULL ||
+      arena->current_block == NULL) {
+    return;
+  }
+
+  while (arena->current_block != mark.block) {
+    ArenaBlock *previous_block = arena->current_block->previous_block;
+    arena_block_destroy(arena->current_block);
+    arena->current_block = previous_block;
+  }
+
+  arena->current_block->allocated_bytes = mark.allocated_bytes;
+}

@@ -21,14 +21,15 @@ void *arena_alloc(Arena *arena, size_t size) {
     return NULL;
   }
 
+  size_t padding = (8 - arena->allocated_bytes) % 8;
   size_t remaining_size = arena->reserved_bytes - arena->allocated_bytes;
 
-  if (size > remaining_size) {
+  if (size > remaining_size || remaining_size - size < padding) {
     return NULL;
   }
 
-  void *p = arena->starting_address + arena->allocated_bytes;
-  arena->allocated_bytes += size;
+  void *p = arena->starting_address + arena->allocated_bytes + padding;
+  arena->allocated_bytes += size + padding;
 
   return p;
 }
@@ -37,7 +38,7 @@ void arena_reset(Arena *arena) {
   if (arena == NULL) {
     return;
   }
-  
+
   arena->allocated_bytes = 0;
 }
 
@@ -45,7 +46,7 @@ void arena_destroy(Arena *arena) {
   if (arena == NULL) {
     return;
   }
-  
+
   free(arena->starting_address);
   arena->starting_address = NULL;
   arena->reserved_bytes = 0;

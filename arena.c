@@ -9,6 +9,10 @@ static int is_power_of_two(size_t x) {
   return x != 0 && (x & mask) == 0;
 }
 
+static unsigned char *arena_block_data(ArenaBlock *block) {
+  return (unsigned char *)(block + 1);
+}
+
 static void arena_invalidate_marks(Arena *arena) {
   if (arena->arena_id == 0) {
     return;
@@ -28,14 +32,12 @@ static void arena_invalidate_marks(Arena *arena) {
 }
 
 static ArenaBlock *arena_block_create(size_t capacity) {
-  ArenaBlock *arena_block = malloc(sizeof(ArenaBlock));
-  if (arena_block == NULL) {
+  if (capacity > SIZE_MAX - sizeof(ArenaBlock)) {
     return NULL;
   }
 
-  arena_block->starting_address = malloc(capacity);
-  if (arena_block->starting_address == NULL) {
-    free(arena_block);
+  ArenaBlock *arena_block = malloc(sizeof(ArenaBlock) + capacity);
+  if (arena_block == NULL) {
     return NULL;
   }
 
@@ -74,11 +76,11 @@ static void *arena_block_alloc(ArenaBlock *block, size_t size,
     return NULL;
   }
 
-  if (block == NULL || block->starting_address == NULL) {
+  if (block == NULL) {
     return NULL;
   }
 
-  size_t padding = (alignment - (uintptr_t)(block->starting_address +
+  size_t padding = (alignment - (uintptr_t)(arena_block_data(block) +
                                             block->allocated_bytes)) %
                    alignment;
   size_t remaining_size = block->reserved_bytes - block->allocated_bytes;
@@ -87,20 +89,13 @@ static void *arena_block_alloc(ArenaBlock *block, size_t size,
     return NULL;
   }
 
-  void *p = block->starting_address + block->allocated_bytes + padding;
+  void *p = arena_block_data(block) + block->allocated_bytes + padding;
   block->allocated_bytes += size + padding;
 
   return p;
 }
 
-static void arena_block_destroy(ArenaBlock *block) {
-  if (block == NULL) {
-    return;
-  }
-
-  free(block->starting_address);
-  free(block);
-}
+static void arena_block_destroy(ArenaBlock *block) { free(block); }
 
 void arena_destroy(Arena *arena) {
   if (arena == NULL) {
@@ -194,7 +189,7 @@ void arena_reset(Arena *arena) {
 }
 
 ArenaMark arena_mark(Arena *arena) {
-  if (arena == NULL || arena->current_block == NULL) {
+  if (arena == NULL || arena->current_block == NULL || arena->arena_id == 0) {
     return (ArenaMark){0};
   }
 
@@ -207,7 +202,7 @@ ArenaMark arena_mark(Arena *arena) {
 
 void arena_rewind(Arena *arena, ArenaMark mark) {
   if (arena == NULL || arena != mark.owner ||
-      arena->arena_id != mark.arena_id ||
+      arena->arena_id != mark.arena_id || arena->arena_id == 0 ||
       arena->generation != mark.generation || mark.block == NULL ||
       arena->current_block == NULL) {
     return;

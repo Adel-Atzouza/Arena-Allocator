@@ -10,7 +10,6 @@ typedef struct ArenaBlock {
   size_t reserved_bytes;
   size_t allocated_bytes;
   struct ArenaBlock *previous_block;
-  unsigned char *starting_address;
 } ArenaBlock;
 
 typedef struct {

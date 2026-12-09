@@ -24,7 +24,6 @@ int main(void) {
   assert(c != NULL);
   assert(d != NULL);
   assert(e != NULL);
-  
 
   assert((uintptr_t)c % 8 == 0);
   assert((uintptr_t)e % 64 == 0);

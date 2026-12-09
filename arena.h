@@ -9,10 +9,12 @@ typedef struct ArenaBlock {
 } ArenaBlock;
 
 typedef struct {
+  unsigned int generation;
   ArenaBlock *current_block;
 } Arena;
 
 typedef struct {
+  unsigned int generation;
   Arena *owner;
   ArenaBlock *block;
   size_t allocated_bytes;

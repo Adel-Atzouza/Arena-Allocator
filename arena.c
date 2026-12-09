@@ -93,7 +93,6 @@ void *arena_alloc(Arena *arena, size_t size, size_t alignment) {
 
   ArenaBlock *new_block = arena_block_create(new_size);
   if (new_block == NULL) {
-    free(p);
     return NULL;
   }
 
@@ -101,6 +100,7 @@ void *arena_alloc(Arena *arena, size_t size, size_t alignment) {
   p = arena_block_alloc(new_block, size, alignment);
 
   if (p == NULL) {
+    free(p);
     return NULL;
   }
 
@@ -141,6 +141,7 @@ void arena_reset(Arena *arena) {
   }
 
   arena->current_block->allocated_bytes = 0;
+  arena->generation++;
 }
 
 ArenaMark arena_mark(Arena *arena) {
@@ -148,12 +149,13 @@ ArenaMark arena_mark(Arena *arena) {
     return (ArenaMark){0};
   }
 
-  return (ArenaMark){arena, arena->current_block,
+  return (ArenaMark){arena->generation, arena, arena->current_block,
                      arena->current_block->allocated_bytes};
 }
 
 void arena_rewind(Arena *arena, ArenaMark mark) {
-  if (arena == NULL || arena != mark.owner || mark.block == NULL ||
+  if (arena == NULL || arena != mark.owner ||
+      arena->generation != mark.generation || mark.block == NULL ||
       arena->current_block == NULL) {
     return;
   }

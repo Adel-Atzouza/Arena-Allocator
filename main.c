@@ -5,21 +5,24 @@
 #include <stdio.h>
 
 int main(void) {
-  Arena arena = arena_create(1024);
-
-  int *a = arena_new(&arena, int);
+  Arena *arena = arena_create(1024);
+  if (arena == NULL) {
+      return 1;
+  }
+  
+  int *a = arena_new(arena, int);
   assert(a != NULL);
   *a = 10;
 
-  int *b = arena_alloc(&arena, sizeof(int), alignof(int));
+  int *b = arena_alloc(arena, sizeof(int), alignof(int));
   assert(b != NULL);
   *b = 12;
 
   printf("sum: %d", *a + *b);
 
-  void *c = arena_new(&arena, void);
-  void *d = arena_alloc(&arena, 16, 16);
-  void *e = arena_alloc(&arena, 64, 64);
+  void *c = arena_new(arena, void);
+  void *d = arena_alloc(arena, 16, 16);
+  void *e = arena_alloc(arena, 64, 64);
 
   assert(c != NULL);
   assert(d != NULL);
@@ -31,12 +34,10 @@ int main(void) {
   assert(*a == 10);
   assert(*b == 12);
 
-  void *t = arena_alloc(&arena, 2048, alignof(int));
+  void *t = arena_alloc(arena, 2048, alignof(int));
 
   assert(t != NULL);
-  assert(arena.current_block->reserved_bytes == 4096);
-  
-  arena_destroy(&arena);
+  arena_destroy(arena);
 
   return 0;
 }

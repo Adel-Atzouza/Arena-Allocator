@@ -2,6 +2,18 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+struct ArenaBlock {
+  size_t reserved_bytes;
+  size_t allocated_bytes;
+  struct ArenaBlock *previous_block;
+};
+
+struct Arena {
+  uint64_t generation;
+  uint64_t arena_id;
+  ArenaBlock *current_block;
+};
+
 static uint64_t next_arena_id = 1;
 
 static int is_power_of_two(size_t x) {
@@ -48,23 +60,26 @@ static ArenaBlock *arena_block_create(size_t capacity) {
   return arena_block;
 }
 
-Arena arena_create(size_t capacity) {
-  Arena arena = {0};
-
-  if (capacity == 0) {
-    return arena;
+Arena *arena_create(size_t capacity) {
+  if (next_arena_id == 0 || // uint64_t overflow check
+      capacity == 0) {
+    return NULL;
   }
 
-  if (next_arena_id == 0) { // uint64_t overflow check
-    return arena;
+  Arena *arena = malloc(sizeof(*arena));
+  if (arena == NULL) {
+    return NULL;
   }
 
-  arena.current_block = arena_block_create(capacity);
-  if (arena.current_block == NULL) {
-    return arena;
+  *arena = (Arena){0};
+
+  arena->current_block = arena_block_create(capacity);
+  if (arena->current_block == NULL) {
+    free(arena);
+    return NULL;
   }
 
-  arena.arena_id = next_arena_id;
+  arena->arena_id = next_arena_id;
   next_arena_id++;
 
   return arena;
@@ -109,6 +124,7 @@ void arena_destroy(Arena *arena) {
   }
 
   arena_invalidate_marks(arena);
+  free(arena);
 }
 
 void *arena_alloc(Arena *arena, size_t size, size_t alignment) {

@@ -200,7 +200,7 @@ void *arena_alloc_array(Arena *arena, size_t element_size, size_t count,
 }
 
 void *arena_alloc_array_zero(Arena *arena, size_t element_size, size_t count,
-                        size_t alignment) {
+                             size_t alignment) {
   void *p = arena_alloc_array(arena, element_size, count, alignment);
 
   if (p == NULL) {
@@ -251,6 +251,36 @@ void arena_rewind(Arena *arena, ArenaMark mark) {
 
   arena->current_block->allocated_bytes = mark.allocated_bytes;
   arena_invalidate_marks(arena);
+}
+
+char *arena_strndup(Arena *arena, const char *str, size_t n) {
+  if (str == NULL) {
+    return NULL;
+  }
+
+  size_t len = 0;
+  while (len < n && str[len] != '\0') {
+      len++;
+  }
+
+  if (len == SIZE_MAX) {
+    return NULL;
+  }
+  
+  char *new_str = arena_new_array(arena, char, len + 1);
+  if (new_str == NULL) {
+    return NULL;
+  }
+
+  memcpy(new_str, str, len);
+  new_str[len] = '\0';
+  
+  return new_str;
+}
+
+
+char *arena_strdup(Arena *arena, const char *str) {
+    return arena_strndup(arena, str, SIZE_MAX);
 }
 
 // Arena Statistics

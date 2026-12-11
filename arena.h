@@ -29,14 +29,23 @@ typedef struct {
 } ArenaStats;
 
 Arena *arena_create(size_t capacity);
+
 void *arena_alloc(Arena *arena, size_t size, size_t alignment);
 void *arena_alloc_zero(Arena *arena, size_t size, size_t alignment);
-void arena_reset(Arena *arena);
-void arena_destroy(Arena *arena);
-ArenaMark arena_mark(Arena *arena);
-void arena_rewind(Arena *arena, ArenaMark mark);
+
 void *arena_alloc_array(Arena *arena, size_t element_size, size_t count,
                         size_t alignment);
 void *arena_alloc_array_zero(Arena *arena, size_t element_size, size_t count,
                         size_t alignment);
+
+
+void arena_reset(Arena *arena);
+void arena_destroy(Arena *arena);
+
+ArenaMark arena_mark(Arena *arena);
+void arena_rewind(Arena *arena, ArenaMark mark);
+
+char *arena_strndup(Arena *arena, const char *str, size_t n);
+char *arena_strdup(Arena *arena, const char *str);
+
 ArenaStats arena_get_stats(const Arena *arena);

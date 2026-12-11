@@ -18,12 +18,15 @@ int main(void) {
   assert(b != NULL);
   *b = 12;
 
-  printf("sum: %d", *a + *b);
+  printf("sum: %d\n", *a + *b);
 
   void *c = arena_new(arena, void);
   void *d = arena_alloc(arena, 16, 16);
   void *e = arena_alloc(arena, 64, 64);
 
+  char *s = arena_strdup(arena, "Hello world");
+  printf("%s \n", s);
+  
   assert(c != NULL);
   assert(d != NULL);
   assert(e != NULL);

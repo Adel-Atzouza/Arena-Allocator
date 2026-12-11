@@ -123,7 +123,6 @@ void arena_destroy(Arena *arena) {
     arena->current_block = previous_block;
   }
 
-  arena_invalidate_marks(arena);
   free(arena);
 }
 
@@ -211,14 +210,12 @@ ArenaMark arena_mark(Arena *arena) {
 
   return (ArenaMark){.arena_id = arena->arena_id,
                      .generation = arena->generation,
-                     .owner = arena,
                      .block = arena->current_block,
                      .allocated_bytes = arena->current_block->allocated_bytes};
 }
 
 void arena_rewind(Arena *arena, ArenaMark mark) {
-  if (arena == NULL || arena != mark.owner ||
-      arena->arena_id != mark.arena_id || arena->arena_id == 0 ||
+  if (arena == NULL || arena->arena_id != mark.arena_id || arena->arena_id == 0 ||
       arena->generation != mark.generation || mark.block == NULL ||
       arena->current_block == NULL) {
     return;

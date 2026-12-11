@@ -17,6 +17,12 @@ typedef struct {
   size_t allocated_bytes;
 } ArenaMark;
 
+typedef struct {
+  size_t allocated_bytes;
+  size_t reserved_bytes;
+  size_t block_count;
+} ArenaStats;
+
 Arena *arena_create(size_t capacity);
 void *arena_alloc(Arena *arena, size_t size, size_t alignment);
 void arena_reset(Arena *arena);
@@ -25,3 +31,4 @@ ArenaMark arena_mark(Arena *arena);
 void arena_rewind(Arena *arena, ArenaMark mark);
 void *arena_alloc_array(Arena *arena, size_t element_size, size_t count,
                         size_t alignment);
+ArenaStats arena_get_stats(const Arena *arena);

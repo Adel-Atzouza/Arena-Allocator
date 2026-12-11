@@ -215,9 +215,9 @@ ArenaMark arena_mark(Arena *arena) {
 }
 
 void arena_rewind(Arena *arena, ArenaMark mark) {
-  if (arena == NULL || arena->arena_id != mark.arena_id || arena->arena_id == 0 ||
-      arena->generation != mark.generation || mark.block == NULL ||
-      arena->current_block == NULL) {
+  if (arena == NULL || arena->arena_id != mark.arena_id ||
+      arena->arena_id == 0 || arena->generation != mark.generation ||
+      mark.block == NULL || arena->current_block == NULL) {
     return;
   }
 
@@ -229,4 +229,25 @@ void arena_rewind(Arena *arena, ArenaMark mark) {
 
   arena->current_block->allocated_bytes = mark.allocated_bytes;
   arena_invalidate_marks(arena);
+}
+
+// Arena Statistics
+
+ArenaStats arena_get_stats(const Arena *arena) {
+  ArenaStats stats = {0};
+  if (arena == NULL) {
+    return stats;
+  }
+
+  const ArenaBlock *block = arena->current_block;
+
+  while (block != NULL) {
+    stats.allocated_bytes += block->allocated_bytes;
+    stats.reserved_bytes += block->reserved_bytes;
+    stats.block_count++;
+
+    block = block->previous_block;
+  }
+
+  return stats;
 }

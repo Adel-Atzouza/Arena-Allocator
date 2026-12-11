@@ -7,6 +7,11 @@
 #define arena_new_array(arena, type, count)                                    \
   arena_alloc_array((arena), sizeof(type), (count), alignof(type))
 
+#define arena_new_zero(arena, type)                                            \
+  arena_alloc_zero((arena), sizeof(type), alignof(type))
+#define arena_new_array_zero(arena, type, count)                               \
+  arena_alloc_array_zero((arena), sizeof(type), (count), alignof(type))
+
 typedef struct ArenaBlock ArenaBlock;
 typedef struct Arena Arena;
 
@@ -25,10 +30,13 @@ typedef struct {
 
 Arena *arena_create(size_t capacity);
 void *arena_alloc(Arena *arena, size_t size, size_t alignment);
+void *arena_alloc_zero(Arena *arena, size_t size, size_t alignment);
 void arena_reset(Arena *arena);
 void arena_destroy(Arena *arena);
 ArenaMark arena_mark(Arena *arena);
 void arena_rewind(Arena *arena, ArenaMark mark);
 void *arena_alloc_array(Arena *arena, size_t element_size, size_t count,
+                        size_t alignment);
+void *arena_alloc_array_zero(Arena *arena, size_t element_size, size_t count,
                         size_t alignment);
 ArenaStats arena_get_stats(const Arena *arena);

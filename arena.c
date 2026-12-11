@@ -1,6 +1,7 @@
 #include "arena.h"
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 struct ArenaBlock {
   size_t reserved_bytes;
@@ -174,6 +175,16 @@ void *arena_alloc(Arena *arena, size_t size, size_t alignment) {
   return p;
 }
 
+void *arena_alloc_zero(Arena *arena, size_t size, size_t alignment) {
+  void *p = arena_alloc(arena, size, alignment);
+
+  if (p == NULL) {
+    return NULL;
+  }
+
+  return memset(p, 0, size);
+}
+
 void *arena_alloc_array(Arena *arena, size_t element_size, size_t count,
                         size_t alignment) {
 
@@ -186,6 +197,17 @@ void *arena_alloc_array(Arena *arena, size_t element_size, size_t count,
   }
 
   return arena_alloc(arena, count * element_size, alignment);
+}
+
+void *arena_alloc_array_zero(Arena *arena, size_t element_size, size_t count,
+                        size_t alignment) {
+  void *p = arena_alloc_array(arena, element_size, count, alignment);
+
+  if (p == NULL) {
+    return NULL;
+  }
+
+  return memset(p, 0, element_size * count);
 }
 
 void arena_reset(Arena *arena) {

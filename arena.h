@@ -1,5 +1,6 @@
 #pragma once
 #include <stdalign.h>
+#include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -15,7 +16,7 @@
 #define arena_dup(arena, type, src)                                            \
   arena_memdup((arena), (src), sizeof(type), alignof(type))
 #define arena_dup_array(arena, type, src, count)                               \
-    arena_memdup_array((arena), (src), sizeof(type), (count), alignof(type))
+  arena_memdup_array((arena), (src), sizeof(type), (count), alignof(type))
 
 typedef struct ArenaBlock ArenaBlock;
 typedef struct Arena Arena;
@@ -56,5 +57,10 @@ void *arena_memdup(Arena *arena, const void *src, size_t size,
                    size_t alignment);
 void *arena_memdup_array(Arena *arena, const void *src, size_t size,
                          size_t count, size_t alignment);
+
+char *arena_vsprintf(Arena *arena, const char *format, va_list args)
+    __attribute__((format(printf, 2, 0)));
+char *arena_sprintf(Arena *arena, const char *format, ...)
+    __attribute__((format(printf, 2, 3)));
 
 ArenaStats arena_get_stats(const Arena *arena);

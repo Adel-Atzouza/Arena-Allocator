@@ -3,6 +3,7 @@
 #include <stdalign.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdarg.h>
 
 int main(void) {
   Arena *arena = arena_create(1024);

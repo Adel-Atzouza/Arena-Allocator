@@ -1,5 +1,5 @@
 #include "arena.h"
-#include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -256,13 +256,13 @@ void arena_rewind(Arena *arena, ArenaMark mark) {
 void *arena_memdup(Arena *arena, const void *src, size_t size,
                    size_t alignment) {
   if (src == NULL) {
-      return NULL;
+    return NULL;
   }
 
   void *p = arena_alloc(arena, size, alignment);
 
   if (p == NULL) {
-      return NULL;
+    return NULL;
   }
 
   return memcpy(p, src, size);
@@ -271,13 +271,13 @@ void *arena_memdup(Arena *arena, const void *src, size_t size,
 void *arena_memdup_array(Arena *arena, const void *src, size_t element_size,
                          size_t count, size_t alignment) {
   if (src == NULL) {
-      return NULL;
+    return NULL;
   }
 
   void *p = arena_alloc_array(arena, element_size, count, alignment);
 
   if (p == NULL) {
-      return NULL;
+    return NULL;
   }
 
   return memcpy(p, src, element_size * count);
@@ -290,13 +290,13 @@ char *arena_strndup(Arena *arena, const char *str, size_t n) {
 
   size_t len = 0;
   while (len < n && str[len] != '\0') {
-      len++;
+    len++;
   }
 
   if (len == SIZE_MAX) {
     return NULL;
   }
-  
+
   char *new_str = arena_new_array(arena, char, len + 1);
   if (new_str == NULL) {
     return NULL;
@@ -304,13 +304,59 @@ char *arena_strndup(Arena *arena, const char *str, size_t n) {
 
   memcpy(new_str, str, len);
   new_str[len] = '\0';
-  
+
   return new_str;
 }
 
-
 char *arena_strdup(Arena *arena, const char *str) {
-    return arena_strndup(arena, str, SIZE_MAX);
+  return arena_strndup(arena, str, SIZE_MAX);
+}
+
+char *arena_vsprintf(Arena *arena, const char *format, va_list args) {
+  if (format == NULL) {
+    return NULL;
+  }
+
+  va_list args_copy_len;
+  va_list args_copy;
+
+  va_copy(args_copy_len, args);
+  va_copy(args_copy, args);
+
+  int len = vsnprintf(NULL, 0, format, args_copy_len);
+  va_end(args_copy_len);
+
+  if (len < 0) {
+    va_end(args_copy);
+    return NULL;
+  }
+
+  size_t size = (size_t)len + 1;
+
+  char *p = arena_new_array(arena, char, size);
+  if (p == NULL) {
+    va_end(args_copy);
+    return NULL;
+  }
+
+  len = vsnprintf(p, size, format, args_copy);
+  va_end(args_copy);
+
+  if (len < 0 || (size_t)len >= size) {
+    return NULL;
+  }
+
+  return p;
+}
+
+char *arena_sprintf(Arena *arena, const char *format, ...) {
+  va_list args;
+  va_start(args, format);
+
+  char *f = arena_vsprintf(arena, format, args);
+
+  va_end(args);
+  return f;
 }
 
 // Arena Statistics

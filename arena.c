@@ -268,6 +268,21 @@ void *arena_memdup(Arena *arena, const void *src, size_t size,
   return memcpy(p, src, size);
 }
 
+void *arena_memdup_array(Arena *arena, const void *src, size_t element_size,
+                         size_t count, size_t alignment) {
+  if (src == NULL) {
+      return NULL;
+  }
+
+  void *p = arena_alloc_array(arena, element_size, count, alignment);
+
+  if (p == NULL) {
+      return NULL;
+  }
+
+  return memcpy(p, src, element_size * count);
+}
+
 char *arena_strndup(Arena *arena, const char *str, size_t n) {
   if (str == NULL) {
     return NULL;

@@ -12,6 +12,11 @@
 #define arena_new_array_zero(arena, type, count)                               \
   arena_alloc_array_zero((arena), sizeof(type), (count), alignof(type))
 
+#define arena_dup(arena, type, src)                                            \
+  arena_memdup((arena), (src), sizeof(type), alignof(type))
+#define arena_dup_array(arena, type, src, count)                               \
+    arena_memdup_array((arena), (src), sizeof(type), (count), alignof(type))
+
 typedef struct ArenaBlock ArenaBlock;
 typedef struct Arena Arena;
 
@@ -36,8 +41,7 @@ void *arena_alloc_zero(Arena *arena, size_t size, size_t alignment);
 void *arena_alloc_array(Arena *arena, size_t element_size, size_t count,
                         size_t alignment);
 void *arena_alloc_array_zero(Arena *arena, size_t element_size, size_t count,
-                        size_t alignment);
-
+                             size_t alignment);
 
 void arena_reset(Arena *arena);
 void arena_destroy(Arena *arena);
@@ -48,6 +52,9 @@ void arena_rewind(Arena *arena, ArenaMark mark);
 char *arena_strndup(Arena *arena, const char *str, size_t n);
 char *arena_strdup(Arena *arena, const char *str);
 
-void *arena_memdup(Arena *arena, const void *src, size_t size, size_t alignment);
+void *arena_memdup(Arena *arena, const void *src, size_t size,
+                   size_t alignment);
+void *arena_memdup_array(Arena *arena, const void *src, size_t size,
+                         size_t count, size_t alignment);
 
 ArenaStats arena_get_stats(const Arena *arena);

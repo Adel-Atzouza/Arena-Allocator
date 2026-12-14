@@ -37,6 +37,11 @@ int main(void) {
   assert(*a == 10);
   assert(*b == 12);
 
+
+  int arr[5] = {1, 2, 3, 4, 6};
+  void *p = arena_dup_array(arena, int, arr, 5);
+  assert(p != NULL);
+  
   void *t = arena_alloc(arena, 2048, alignof(int));
 
   assert(t != NULL);

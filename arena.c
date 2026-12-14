@@ -253,6 +253,21 @@ void arena_rewind(Arena *arena, ArenaMark mark) {
   arena_invalidate_marks(arena);
 }
 
+void *arena_memdup(Arena *arena, const void *src, size_t size,
+                   size_t alignment) {
+  if (src == NULL) {
+      return NULL;
+  }
+
+  void *p = arena_alloc(arena, size, alignment);
+
+  if (p == NULL) {
+      return NULL;
+  }
+
+  return memcpy(p, src, size);
+}
+
 char *arena_strndup(Arena *arena, const char *str, size_t n) {
   if (str == NULL) {
     return NULL;

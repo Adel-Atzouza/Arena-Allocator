@@ -48,4 +48,6 @@ void arena_rewind(Arena *arena, ArenaMark mark);
 char *arena_strndup(Arena *arena, const char *str, size_t n);
 char *arena_strdup(Arena *arena, const char *str);
 
+void *arena_memdup(Arena *arena, const void *src, size_t size, size_t alignment);
+
 ArenaStats arena_get_stats(const Arena *arena);
